@@ -114,16 +114,24 @@ function combat(s,action,r=Math.random){
  else{s.b=null;s.x=7;s.y=9;rest(s);return{end:'rest'}}}
  return {note:(action==='catch'||action==='honey')?'它没收下零食。再削弱一点会更容易。':'命中！野生伙伴回击，造成 '+hit+' 点伤害。'};
 }
-function stickVector(x,y){
- const n=Math.hypot(x,y);
- if(n<9)return{x:0,y:0,dir:null};
- const scale=Math.min(1,27/n), dir=Math.abs(x)>=Math.abs(y)?(x<0?'left':'right'):(y<0?'up':'down');
+function stickVector(x,y,last=null){
+ const n=Math.hypot(x,y), active=last!==null;
+ if(n<(active?9:12))return{x:0,y:0,dir:null};
+ const scale=Math.min(1,27/n), ax=Math.abs(x),ay=Math.abs(y);
+ let horizontal=ax>=ay*1.08;
+ if(last==='left'||last==='right')horizontal=ay<ax*1.30;
+ if(last==='up'||last==='down')horizontal=ax>ay*1.30;
+ const dir=horizontal?(x<0?'left':'right'):(y<0?'up':'down');
  return{x:x*scale,y:y*scale,dir};
+}
+function joyStepMs(strength,dir){
+ const q=Math.min(1,Math.max(0,strength));
+ return Math.round(245+(1-q)*195+((dir==='up'||dir==='down')?35:0));
 }
 function viewport(w,h){
  w=Math.max(1,w);h=Math.max(1,h);
  const scale=Math.max(w/(W*16),h/(H*16),Math.min(w/197,h/148));
  return{w:Math.min(W*16,Math.max(1,Math.round(w/scale))),h:Math.min(H*16,Math.max(1,Math.round(h/scale)))}
 }
-if(typeof module!=='undefined')module.exports={petData,tile,hpMax,highest,fresh,safe,walkable,move,rest,train,netChance,combat,stickVector,viewport,loot,items,zoneName,useItem,catchChance,fusionInfo,fusion};
+if(typeof module!=='undefined')module.exports={petData,tile,hpMax,highest,fresh,safe,walkable,move,rest,train,netChance,combat,stickVector,joyStepMs,viewport,loot,items,zoneName,useItem,catchChance,fusionInfo,fusion};
 

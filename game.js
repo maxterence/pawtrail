@@ -130,7 +130,8 @@ function draw(now){frame++;
   R(0,0,VW,Math.ceil(py+fit*45),'#9dc4bd');
   c.save();c.translate(px,py);c.scale(fit,fit);c.beginPath();c.rect(0,0,352,208);c.clip();battle();c.restore();
  }else scene();
- if((joyDir||keys.length)&&!s.b&&!journal&&now-moveTime>143){const d=dirs[joyDir||keys.at(-1)];if(d)go(d,now);}
+ const input=joyDir||keys.at(-1);
+ if(input&&!s.b&&!journal&&now-moveTime> (joyDir?joyStepMs(joyPower,joyDir):143)){const d=dirs[input];if(d)go(d,now);}
  requestAnimationFrame(draw);
 }
 function sync(){
@@ -190,17 +191,17 @@ $('entries').onclick=e=>{
  if(target.id==='make'){const f=fusion(s,...choice);if(f.ok){draftResult=(f.rare?'稀有降临！':'合成成功！')+petData[f.id].name+' Lv.'+f.lv+' 已加入图鉴。';msg=draftResult;persist();sync();}else draftResult=f.note;renderPanel();}
 };
 const dirs={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}, map={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right'};
-let keys=[], joyDir=null, joyId=null, originX=0,originY=0;
+let keys=[], joyDir=null, joyPower=0, joyId=null, originX=0,originY=0;
 const joy=$('pad');
-function resetJoy(){joyId=null;joyDir=null;joy.classList.remove('active');joy.style.setProperty('--jx','0px');joy.style.setProperty('--jy','0px');}
+function resetJoy(){joyId=null;joyDir=null;joyPower=0;joy.classList.remove('active');joy.style.setProperty('--jx','0px');joy.style.setProperty('--jy','0px');}
 joy.addEventListener('pointerdown',e=>{
  if(joyId!==null||s.b||journal||e.button!==0)return;e.preventDefault();
  const b=joy.getBoundingClientRect();originX=b.left+b.width/2;originY=b.top+b.height/2;
  joy.setPointerCapture(e.pointerId);joyId=e.pointerId;joy.classList.add('active');steer(e)
 });
-function steer(e){if(e.pointerId!==joyId)return;const d=stickVector(e.clientX-originX,e.clientY-originY);
+function steer(e){if(e.pointerId!==joyId)return;const d=stickVector(e.clientX-originX,e.clientY-originY,joyDir);joyPower=Math.max(0,(Math.hypot(d.x,d.y)-10)/17);
  joy.style.setProperty('--jx',d.x+'px');joy.style.setProperty('--jy',d.y+'px');const old=joyDir;joyDir=d.dir;
- if(joyDir&&joyDir!==old)go(dirs[joyDir]);}
+ if(joyDir&&!old&&performance.now()-moveTime>=175)go(dirs[joyDir]);}
 joy.addEventListener('pointermove',steer);for(const t of ['pointerup','pointercancel','lostpointercapture'])joy.addEventListener(t,e=>{if(e.pointerId===joyId)resetJoy()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){keys=[];resetJoy()}});
 const root=document.documentElement, full=$('full');
