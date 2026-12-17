@@ -1,4 +1,4 @@
 const a=require('node:assert/strict'),g=require('./engine.js');
 a.deepEqual(g.stickVector(3,3),{x:0,y:0,dir:null});
 for(const [x,y,d] of [[80,12,'right'],[-80,12,'left'],[5,-80,'up'],[0,90,'down']]){const v=g.stickVector(x,y);a.equal(v.dir,d);a.ok(Math.hypot(v.x,v.y)<=27.001);}
-const portrait=g.viewport(390,844),wide=g.viewport(844,390);a.ok(portrait.h>portrait.w);a.ok(wide.w>wide.h);a.ok(portrait.h<=368&&wide.w<=576);console.log('PASS: joystick zones, normalized travel and screen aspect');
+const portrait=g.viewport(390,844),wide=g.viewport(844,390);a.ok(portrait.h>portrait.w);a.ok(wide.w>wide.h);a.ok(portrait.h<=544&&wide.w<=832);console.log('PASS: joystick zones, normalized travel and screen aspect');

@@ -30,12 +30,17 @@ main.fighting .actions{visibility:hidden}main.fighting .log{bottom:calc(125px + 
 main.book-open .window{z-index:2}main.book-open .controls,main.book-open .marquee,main.book-open .pager,main.book-open .log{visibility:hidden}
 @media (max-height:520px){.pad{--joy-size:86px}.log{bottom:calc(11px + env(safe-area-inset-bottom));width:min(45%,430px);font-size:13px;pointer-events:none}.battlebar{bottom:calc(10px + env(safe-area-inset-bottom))}main.fighting .log{bottom:calc(63px + env(safe-area-inset-bottom))}}
 @media (max-width:370px){.actions button{padding-inline:8px}.pad{--joy-size:90px}.log{bottom:calc(116px + env(safe-area-inset-bottom))}}
+.entry span{min-width:0}.entry i{flex:none}.entry p{margin:0 0 5px}.entry-set{margin:9px 0;color:#c5e6d3;font-size:14px}
+.bookhead button,.entry button{min-height:36px}.book{overscroll-behavior:contain}.pairs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pairs label{font-size:13px;color:#cce7d5}.pairs select{width:100%;margin-top:3px;color:var(--text);background:#304960;border:1px solid #6d8a88;border-radius:6px;padding:6px;font-size:15px}
+.fuse-result{background:#162939;border:1px solid #65928b;border-radius:7px;padding:9px;font-size:14px;line-height:1.5;margin:9px 0}.book .gold{width:100%}.itemcount{color:#f2ce83}.rare-text{color:#ffe39f}.actions button{padding-inline:8px}
+@media(max-width:590px){.actions{max-width:210px}.actions button{min-height:40px}.battlebar{gap:4px}.battlebar button{padding-inline:5px;min-width:0;font-size:13px}.pad{--joy-size:94px}}
 </style>
 <main><header class="marquee"><div><div class="stamp">手持游戏机 · 像素冒险</div><div class="brand">爪印原野</div></div><span id="area" class="topright"></span></header>
-<div class="window"><canvas width="352" height="208" aria-label="爪印原野游戏画面"></canvas><div class="book" id="book" hidden><div class="bookhead"><strong>伙伴图鉴</strong><button id="close">返回</button></div><div id="entries"></div></div></div>
+<div class="window"><canvas width="352" height="208" aria-label="爪印原野游戏画面"></canvas><div class="book" id="book" hidden><div class="bookhead"><strong id="book-title">伙伴图鉴</strong><button id="close">返回</button></div><div id="entries"></div></div></div>
 <div class="pager"><b id="lead"></b><span id="xp"></span><span id="snacks"></span></div>
 <p class="log" id="log" role="status" aria-live="polite"></p>
-<div class="battlebar" id="battlebar" hidden><button id="attack" class="gold">轻击</button><button id="catch" class="green">喂零食</button><button id="escape">撤退</button></div>
-<div class="controls"><div class="pad" id="pad" role="group" tabindex="0" aria-label="拖动摇杆移动"><span id="knob" aria-hidden="true"></span></div><div class="actions"><button class="green" id="rest" hidden>补给</button><button id="interact">营地</button><button id="pokedex"></button><button id="full" title="全屏" aria-label="全屏" hidden>⛶</button></div></div>
+<div class="battlebar" id="battlebar" hidden><button id="attack" class="gold">轻击</button><button id="catch" class="green">喂零食</button><button id="fightbag">道具</button><button id="escape">撤退</button></div>
+<div class="controls"><div class="pad" id="pad" role="group" tabindex="0" aria-label="拖动摇杆移动"><span id="knob" aria-hidden="true"></span></div><div class="actions"><button class="green" id="rest" hidden>补给</button><button id="interact">营地</button><button id="pokedex"></button><button id="bagbtn">背包</button><button id="fusebtn" class="gold">合成</button><button id="full" title="全屏" aria-label="全屏" hidden>⛶</button></div></div>
 <p class="help">手机拖动摇杆 · 电脑用方向键 / WASD</p></main>
-<script src="engine.js"></script><script src="game.js"></script></html>
+<script src="engine.js?v=3"></script><script src="game.js?v=3"></script></html>
