@@ -1,4 +1,5 @@
-const cv=document.querySelector('canvas'), c=cv.getContext('2d'), T=16, VW=352,VH=208;
+const cv=document.querySelector('canvas'), c=cv.getContext('2d'), T=16;
+let VW=352,VH=208;
 const $=id=>document.getElementById(id);
 const saveKey='pawtrail-v1';
 let s=fresh(), msg='朝南走进草丛，寻找第一只野生伙伴。', face=1, frame=0, moveTime=0, currentX=s.x,currentY=s.y, walk=0, hitUntil=0, poseUntil=0, journal=false;
@@ -66,7 +67,7 @@ function meter(p,x,y,w){
  R(x,y,w,5,'#101e38');R(x+1,y+1,Math.max(0,Math.floor((w-2)*p.hp/hpMax(p))),3,p.hp/hpMax(p)<.35?'#f39682':'#a8ddb0');
 }
 function battle(){
- for(let y=0;y<VH;y++)R(0,y,VW,1,y<81?(y<23?'#9dc4bd':y<53?'#abd2bb':'#bedac1'):y<145?'#83a875':'#5e8d69');
+ for(let y=0;y<208;y++)R(0,y,352,1,y<81?(y<23?'#9dc4bd':y<53?'#abd2bb':'#bedac1'):y<145?'#83a875':'#5e8d69');
  for(let i=0;i<21;i++){const x=i*18,h=35+noise(i,2)*25;R(x,80-h,17,h,'#79a795');R(x+4,79-h-8,10,h,'#79a795');}
  for(let i=0;i<38;i++){const x=noise(i,4)*VW,y=96+noise(i,7)*100;R(x,y,4,1,'#b3c98b')}
  R(179,109,146,8,'#5b8d67');R(188,101,127,15,'#6b9d6e');R(31,168,150,9,'#4a7e63');R(43,160,127,13,'#5c906b');
@@ -78,12 +79,20 @@ function battle(){
  R(14,19,124,37,'#203447');R(15,20,122,35,'#2d4855');txt(petData[e.id].name+'  Lv.'+e.lv,21,34,11);meter(e,21,41,108);
  R(190,150,146,41,'#203447');R(191,151,144,39,'#2d4855');txt(petData[p.id].name+'  Lv.'+p.lv,198,165,11);meter(p,198,173,87);txt(p.hp+'/'+hpMax(p),290,179,9);
 }
-function draw(now){frame++;if(walk>0){currentX+=(s.x-currentX)*.32;currentY+=(s.y-currentY)*.32;walk--;}else{currentX=s.x;currentY=s.y}
- if(s.b)battle();else scene();
- if(keys.length&&!s.b&&!journal&&now-moveTime>143){const d=dirs[keys.at(-1)];if(d)go(d,now);}
+function draw(now){frame++;
+ const dims=viewport(cv.clientWidth,cv.clientHeight);if(cv.width!==dims.w||cv.height!==dims.h){cv.width=dims.w;cv.height=dims.h;VW=dims.w;VH=dims.h;c.imageSmoothingEnabled=false;}
+ if(walk>0){currentX+=(s.x-currentX)*.32;currentY+=(s.y-currentY)*.32;walk--;}else{currentX=s.x;currentY=s.y}
+ if(s.b){
+  R(0,0,VW,VH,'#5e8d69');
+  const fit=Math.min(VW/352,VH/208),px=(VW-352*fit)/2,py=Math.max(0,(VH-208*fit)*.31);
+  R(0,0,VW,Math.ceil(py+fit*45),'#9dc4bd');
+  c.save();c.translate(px,py);c.scale(fit,fit);c.beginPath();c.rect(0,0,352,208);c.clip();battle();c.restore();
+ }else scene();
+ if((joyDir||keys.length)&&!s.b&&!journal&&now-moveTime>143){const d=dirs[joyDir||keys.at(-1)];if(d)go(d,now);}
  requestAnimationFrame(draw);
 }
 function sync(){
+ document.querySelector('main').classList.toggle('fighting',!!s.b);if(s.b)resetJoy();
  $('area').textContent=s.b?'野外相遇':s.x>=23?'雾铃林':s.y>=12?'青芽原野':'风铃镇';
  $('log').textContent=msg;$('snacks').textContent='零食 ×'+s.treats;$('pokedex').textContent=s.team.length+' / '+petData.length+' 图鉴';$('battlebar').hidden=!s.b;$('pad').classList.toggle('locked',!!s.b);
  $('interact').disabled=!!s.b;$('pokedex').disabled=!!s.b;
@@ -107,17 +116,30 @@ function action(k){if(!s.b)return;const name=petData[s.b.e.id].name,res=combat(s
 }
 function camp(){if(s.x>=3&&s.x<=8&&s.y>=7&&s.y<=8){rest(s);msg='营地补给好了：体力全满，零食补到 8 份。';persist()}else msg='回风铃镇红屋门前可以补满体力和零食。';sync()}
 function toggle(){
- if(s.b)return;journal=!journal;$('book').hidden=!journal;
+ if(s.b)return;journal=!journal;resetJoy();document.querySelector('main').classList.toggle('book-open',journal);$('book').hidden=!journal;
  if(journal){$('entries').innerHTML=petData.map((p,i)=>{const index=s.team.findIndex(t=>t.id===i),q=s.team[index];return '<div class="entry"><i style="background:'+p.color+'"></i><span>'+(q?p.name+'　Lv.'+q.lv+'<small>HP '+q.hp+'/'+hpMax(q)+' · '+p.kind+'</small>':'未遇见的伙伴<small>'+(p.zone===2?'雾铃林':'青芽原野')+'</small>')+'</span>'+(q?'<button data-lead="'+index+'" '+(index===s.lead||!q.hp?'disabled':'')+'>'+(index===s.lead?'出战中':!q.hp?'需恢复':'设为出战')+'</button>':'')+'</div>'}).join('');$('close').focus()}else $('pokedex').focus();
 }
 $('entries').onclick=e=>{const index=Number(e.target.closest('[data-lead]')?.dataset.lead);if(Number.isInteger(index)&&s.team[index]?.hp>0){s.lead=index;msg='换上'+petData[s.team[index].id].name+'。';persist();toggle();sync()}};
 const dirs={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}, map={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right'};
-let keys=[];
+let keys=[], joyDir=null, joyId=null, originX=0,originY=0;
+const joy=$('pad');
+function resetJoy(){joyId=null;joyDir=null;joy.classList.remove('active');joy.style.setProperty('--jx','0px');joy.style.setProperty('--jy','0px');}
+joy.addEventListener('pointerdown',e=>{
+ if(joyId!==null||s.b||journal||e.button!==0)return;e.preventDefault();
+ const b=joy.getBoundingClientRect();originX=b.left+b.width/2;originY=b.top+b.height/2;
+ joy.setPointerCapture(e.pointerId);joyId=e.pointerId;joy.classList.add('active');steer(e)
+});
+function steer(e){if(e.pointerId!==joyId)return;const d=stickVector(e.clientX-originX,e.clientY-originY);
+ joy.style.setProperty('--jx',d.x+'px');joy.style.setProperty('--jy',d.y+'px');const old=joyDir;joyDir=d.dir;
+ if(joyDir&&joyDir!==old)go(dirs[joyDir]);}
+joy.addEventListener('pointermove',steer);for(const t of ['pointerup','pointercancel','lostpointercapture'])joy.addEventListener(t,e=>{if(e.pointerId===joyId)resetJoy()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){keys=[];resetJoy()}});
+const root=document.documentElement, full=$('full');
+if(document.fullscreenEnabled&&root.requestFullscreen){full.hidden=false;full.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await root.requestFullscreen()}catch{}};}
 function down(k){if(!keys.includes(k)){keys.push(k);go(dirs[k]);}}
 function up(k){keys=keys.filter(d=>d!==k)}
 window.addEventListener('keydown',e=>{const d=map[e.key];if(d){e.preventDefault();down(d)}else if(e.key==='Escape'&&journal){toggle()}else if(!e.repeat&&e.key.toLowerCase()==='e'){if(!s.b)camp()}else if(!e.repeat&&e.key==='1'){action('attack')}else if(!e.repeat&&e.key==='2'){action('catch')}});
-window.addEventListener('keyup',e=>up(map[e.key]));window.addEventListener('blur',()=>keys=[]);
-document.querySelectorAll('[data-dir]').forEach(b=>{const k=b.dataset.dir;b.addEventListener('pointerdown',e=>{b.setPointerCapture(e.pointerId);down(k)});['pointerup','pointercancel','lostpointercapture'].forEach(t=>b.addEventListener(t,()=>up(k)));b.addEventListener('click',e=>{if(e.detail===0)go(dirs[k])})});
+window.addEventListener('keyup',e=>up(map[e.key]));window.addEventListener('blur',()=>{keys=[];resetJoy()});
 $('attack').onclick=()=>action('attack');$('catch').onclick=()=>action('catch');$('escape').onclick=()=>action('escape');
 $('pokedex').onclick=$('close').onclick=toggle;$('interact').onclick=camp;$('rest').onclick=camp;
 sync();requestAnimationFrame(draw);

@@ -56,5 +56,16 @@ function combat(s,action,r=Math.random){
  else{s.b=null;s.x=7;s.y=9;rest(s);return{end:'rest'}}}
  return {note:action==='catch'?'它没收下零食。再削弱一点会更容易。':'命中！野生伙伴回击，造成 '+hit+' 点伤害。'};
 }
-if(typeof module!=='undefined')module.exports={petData,tile,hpMax,highest,fresh,safe,walkable,move,rest,train,netChance,combat};
+function stickVector(x,y){
+ const n=Math.hypot(x,y);
+ if(n<9)return{x:0,y:0,dir:null};
+ const scale=Math.min(1,27/n), dir=Math.abs(x)>=Math.abs(y)?(x<0?'left':'right'):(y<0?'up':'down');
+ return{x:x*scale,y:y*scale,dir};
+}
+function viewport(w,h){
+ w=Math.max(1,w);h=Math.max(1,h);
+ const scale=Math.max(w/(W*16),h/(H*16),Math.min(w/197,h/148));
+ return{w:Math.min(W*16,Math.max(1,Math.round(w/scale))),h:Math.min(H*16,Math.max(1,Math.round(h/scale)))}
+}
+if(typeof module!=='undefined')module.exports={petData,tile,hpMax,highest,fresh,safe,walkable,move,rest,train,netChance,combat,stickVector,viewport};
 
